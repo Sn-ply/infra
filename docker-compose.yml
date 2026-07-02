@@ -64,6 +64,25 @@ services:
       retries: 10
       start_period: 30s
 
+  mongo:
+    image: mongo:7
+    container_name: snaply-mongo
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER:-snaply}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:-snaply_secret}
+      MONGO_INITDB_DATABASE: snaply_notifications
+    ports:
+      - "${MONGO_PORT:-27017}:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - snaply-net
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
 networks:
   snaply-net:
     name: snaply-net
@@ -73,3 +92,4 @@ volumes:
   postgres_data:
   redis_data:
   kafka_data:
+  mongo_data:
